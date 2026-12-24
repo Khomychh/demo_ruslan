@@ -1,10 +1,114 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="uk">
 <head>
   <meta charset="UTF-8">
-  <title>Ruslan</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Проєкт одноповерхового будинку, 123 м²</title>
+  <meta name="description" content="Ескізний проєкт одноповерхового будинку: 3D-модель, план, розріз, фасади, площі та конструкції.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M2 17 16 6l14 11v3L16 10 2 20z' fill='%2346536b'/%3E%3Cpath d='M6 18.5 16 11l10 7.500V28H6z' fill='%232746b8'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans+Condensed:wght@400;600&family=Fira+Sans+Extra+Condensed:wght@700&family=Fira+Sans:wght@400;600&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+    { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    } }
+  </script>
 </head>
-<body style="background-color: red;">
-  Привіт від Руслана
+<body>
+<header class="hero">
+  <div class="intro">
+    <h1>Від дверей видно сад</h1>
+    <p>Одноповерховий будинок на 123&nbsp;м² для сім'ї з чотирьох: три спальні, два санвузли, кухня-вітальня з терасою.</p>
+  </div>
+  <div id="stage"><div id="fallback"></div></div>
+  <div id="controls" hidden>
+    <div class="group" role="group" aria-label="Ракурс">
+      <button type="button" data-view="garden" aria-pressed="true">Із саду</button>
+      <button type="button" data-view="street" aria-pressed="false">З вулиці</button>
+      <button type="button" data-view="above" aria-pressed="false">Згори</button>
+    </div>
+    <label class="check"><input type="checkbox" id="roof" checked> Дах</label>
+    <fieldset class="group" aria-label="Пора року">
+      <label class="opt"><input type="radio" name="season" value="23.44" checked><span>Червень</span></label>
+      <label class="opt"><input type="radio" name="season" value="0"><span>Березень</span></label>
+      <label class="opt"><input type="radio" name="season" value="-23.44"><span>Грудень</span></label>
+    </fieldset>
+    <label class="time">Сонце о <input type="range" id="hour" min="4" max="20" step="0.25" value="14.5"> <output id="hour-out" for="hour">14:30</output></label>
+  </div>
+</header>
+
+<main>
+  <section class="axis">
+    <div class="head">
+      <h2>Одна пряма крізь увесь будинок</h2>
+      <p>Вхід, скляні двері холу та вихід на терасу стоять на одній осі. Вітальня відчиняється в сад на південь, тож узимку низьке сонце заходить углиб кімнати, а влітку його затримують звис даху й пергола.</p>
+    </div>
+    <div class="drawing" id="section" tabindex="0" role="region" aria-label="Розріз будинку"></div>
+  </section>
+
+  <section>
+    <div class="head">
+      <h2>План</h2>
+      <p>Спільні кімнати на заході, спальні на сході, між ними хол. До спалень можна пройти від входу, не заходячи у вітальню. Розміри в метрах: загальні від зовнішніх граней, проміжні до осей перегородок.</p>
+    </div>
+    <div class="layout">
+      <div id="plan"></div>
+      <table>
+        <thead><tr><th scope="col" colspan="2">Приміщення</th><th scope="col">Площа, м²</th></tr></thead>
+        <tbody id="rooms"></tbody>
+        <tfoot><tr><th scope="row" colspan="2">Разом</th><td id="total"></td></tr></tfoot>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <div class="head">
+      <h2>Фасади</h2>
+      <p>Біла штукатурка, сині рами, дощаті фронтони й фальцевий дах.</p>
+    </div>
+    <div class="facades">
+      <figure><div data-facade="s"></div><figcaption><b>Південний, до саду</b>Найбільше скла: розсувні двері 3,2&nbsp;м і вікна двох спалень.</figcaption></figure>
+      <figure><div data-facade="w"></div><figcaption><b>Західний</b>Вікно над кухонною стільницею та вузьке вікно біля печі.</figcaption></figure>
+      <figure><div data-facade="n"></div><figcaption><b>Північний, до вулиці</b>Лише два невеликі вікна, щоб із півночі втрачати менше тепла.</figcaption></figure>
+      <figure><div data-facade="e"></div><figcaption><b>Східний</b>Ранкове світло для дитячої.</figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <div class="head"><h2>З чого будувати</h2><p>Проста прямокутна форма без внутрішніх несучих стін: ферми перекривають усю ширину, тому перегородки можна переставляти.</p></div>
+    <div class="build">
+      <dl>
+        <dt>Фундамент</dt><dd>Утеплена монолітна плита 250&nbsp;мм із трубами теплої підлоги.</dd>
+        <dt>Зовнішні стіни, 450&nbsp;мм</dt><dd>Газобетон D400 300&nbsp;мм, мінеральна вата 150&nbsp;мм, тонкошарова штукатурка. Опір теплопередачі близько 6,8&nbsp;м²·К/Вт без урахування містків холоду.</dd>
+        <dt>Перегородки, 120&nbsp;мм</dt><dd>Блок 100&nbsp;мм, штукатурка з обох боків.</dd>
+        <dt>Дах, 30°</dt><dd>Дерев'яні ферми, 300&nbsp;мм утеплювача по стелі, холодне горище, фальцева сталь.</dd>
+        <dt>Тепло й повітря</dt><dd>Тепловий насос «повітря — вода», тепла підлога, вентиляція з рекуперацією. Дров'яна піч у вітальні працює як резерв.</dd>
+      </dl>
+      <div>
+        <h3>Обсяги для попереднього кошторису</h3>
+        <table><tbody id="quantities"></tbody></table>
+        <p class="note">Пораховано за розмірами моделі, без запасу на підрізку та відходи.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="next">
+    <div class="head">
+      <h2>Що потрібно до початку будівництва</h2>
+      <p>Це ескіз: він показує планування, вигляд і обсяги. Будувати за ним ще не можна, робочий проєкт має виконати сертифікований архітектор та інженер.</p>
+    </div>
+    <ul>
+      <li><h3>Ділянка</h3>Перевірити відступи від меж, сторони світу й містобудівні умови.</li>
+      <li><h3>Ґрунт</h3>Замовити геологію: від неї залежить тип і товщина фундаменту.</li>
+      <li><h3>Конструкції</h3>Розрахувати ферми, перемички та плиту на місцеві снігові й вітрові навантаження.</li>
+      <li><h3>Мережі</h3>З'ясувати потужність електрики, джерело води та каналізацію.</li>
+    </ul>
+  </section>
+</main>
+<script src="house.js"></script>
+<script src="scene.js"></script>
 </body>
 </html>
